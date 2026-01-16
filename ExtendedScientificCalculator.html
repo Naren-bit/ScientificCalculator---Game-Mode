@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naren's Super Calculator & Game</title>
+    <style>
+        :root {
+            /* Standard Calculator Theme */
+            --bg-color: #121212;
+            --calc-bg: #1e1e1e;
+            --text-main: #ffffff;
+            --btn-bg: #2d2d2d;
+            --btn-hover: #3d3d3d;
+            --accent: #bb86fc;
+            --accent-hover: #9965f4;
+            --operator: #03dac6;
+            --string-op: #cf6679;
+            --string-binary: #ff9800;
+
+            /* Game Theme Variables - Ocean Mint */
+            --game-bg: linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%);
+            --game-panel: rgba(255, 255, 255, 0.95);
+            --game-text: #2d3436;
+            --game-accent: #00b894;
+            /* Greenish Teal */
+            --game-success: #00cec9;
+            --game-ui-font: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: var(--text-main);
+            transition: background 0.5s ease;
+        }
+
+        /* --- Game Mode Specific Body Style --- */
+        body.game-mode {
+            background: var(--game-bg);
+            color: var(--game-text);
+        }
+
+        body.game-mode .calculator {
+            background-color: var(--game-panel);
+            box-shadow: 0 10px 40px rgba(0, 184, 148, 0.3);
+            border: 4px solid #fff;
+        }
+
+        body.game-mode .tab-btn {
+            color: #666;
+        }
+
+        body.game-mode .tab-btn.active {
+            background: var(--game-accent);
+            color: white;
+        }
+
+        .calculator {
+            background-color: var(--calc-bg);
+            width: 380px;
+            min-height: 550px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            transition: all 0.5s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .display-container {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .history {
+            position: absolute;
+            top: 5px;
+            right: 15px;
+            color: #888;
+            font-size: 12px;
+            pointer-events: none;
+            white-space: nowrap;
+            overflow: hidden;
+            max-width: 90%;
+        }
+
+        input#display {
+            width: 100%;
+            height: 70px;
+            background: #000;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 22px;
+            text-align: right;
+            padding: 25px 10px 10px 10px;
+            box-sizing: border-box;
+            font-family: 'Courier New', Courier, monospace;
+            transition: all 0.3s;
+            margin-top: 5px;
+        }
+
+        .calc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 0 5px;
+        }
+
+        .calc-title {
+            color: #888;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-help {
+            background: none;
+            border: 1px solid #555;
+            color: #888;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            transition: 0.2s;
+        }
+
+        .btn-help:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Game Display Override */
+        body.game-mode input#display {
+            background: #fff;
+            color: #2d3436;
+            border: 2px solid #dfe6e9;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 4px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            background: transparent;
+            color: #888;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.3s;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .tab-btn.active {
+            background: var(--btn-bg);
+            color: var(--accent);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .keypad {
+            display: none;
+            flex-grow: 1;
+        }
+
+        .keypad.active {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            align-content: start;
+        }
+
+        button.key {
+            padding: 12px;
+            font-size: 15px;
+            border: none;
+            border-radius: 12px;
+            background-color: var(--btn-bg);
+            color: white;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button.key:active {
+            transform: scale(0.95);
+        }
+
+        button.key:hover {
+            background-color: var(--btn-hover);
+        }
+
+        button.operator {
+            color: var(--operator);
+            font-weight: bold;
+        }
+
+        button.scientific {
+            color: var(--accent);
+        }
+
+        button.string-func {
+            color: var(--string-op);
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        button.string-bin {
+            color: var(--string-binary);
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        button.equal {
+            background-color: var(--accent);
+            color: #000;
+            font-weight: bold;
+        }
+
+        button.equal:hover {
+            background-color: var(--accent-hover);
+        }
+
+        button.clear {
+            color: #ff5252;
+        }
+
+        /* =========================================
+           GAME MODE STYLES 
+           ========================================= */
+        #game-pad {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            font-family: var(--game-ui-font);
+        }
+
+        #game-pad.active {
+            display: flex;
+        }
+
+        .game-screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            animation: fadeIn 0.4s ease;
+            position: relative;
+            /* For positioning absolute elements like Exit button */
+        }
+
+        .game-screen.active {
+            display: flex;
+        }
+
+        .game-title {
+            text-align: center;
+            font-size: 28px;
+            color: var(--game-accent);
+            margin: 20px 0;
+            text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.1);
+        }
+
+        .mascot {
+            font-size: 50px;
+            text-align: center;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        .game-input {
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid #ddd;
+            font-size: 18px;
+            text-align: center;
+            margin-bottom: 20px;
+            outline: none;
+            color: #333;
+        }
+
+        .btn-game-primary {
+            background: var(--game-accent);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .btn-game-primary:hover {
+            transform: scale(1.05);
+        }
+
+        /* EXIT BUTTON STYLE */
+        .btn-exit {
+            position: absolute;
+            top: -5px;
+            right: 0;
+            background: transparent;
+            border: none;
+            color: #ff7675;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 5px 10px;
+            border-radius: 10px;
+            border: 1px solid #ff7675;
+            transition: all 0.2s;
+        }
+
+        .btn-exit:hover {
+            background: #ff7675;
+            color: white;
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .level-card {
+            background: white;
+            border: 2px solid #eee;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+            color: #555;
+        }
+
+        .level-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--game-accent);
+        }
+
+        .level-card.locked {
+            opacity: 0.6;
+            pointer-events: none;
+            filter: grayscale(1);
+        }
+
+        .stars {
+            color: gold;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #555;
+            margin-top: 25px;
+            /* Added space for Exit button */
+        }
+
+        .hearts {
+            color: #ff4757;
+            letter-spacing: 2px;
+        }
+
+        .score-box {
+            background: var(--game-accent);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #00b894, #00cec9);
+            transition: width 1s linear;
+        }
+
+        .timer-fill.danger {
+            background: #ff4757;
+        }
+
+        .question-box {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .game-key {
+            background: white;
+            border: 2px solid #eee;
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #555;
+            cursor: pointer;
+        }
+
+        .game-key:active {
+            background: #f0f0f0;
+        }
+
+        .game-key.submit {
+            grid-column: span 3;
+            background: var(--game-success);
+            color: white;
+            border: none;
+        }
+
+        .modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: popIn 0.3s;
+        }
+
+        .modal h2 {
+            color: var(--game-accent);
+            margin: 0;
+            font-size: 30px;
+        }
+
+        .modal p {
+            color: #666;
+            font-size: 18px;
+            margin: 10px 0 20px 0;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes shake {
+            0% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        .shake-anim {
+            animation: shake 0.3s;
+            border-color: red !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="calculator">
+        <div class="calc-header">
+            <span class="calc-title">Scientific</span>
+            <button class="btn-help" onclick="toggleHelp()">?</button>
+        </div>
+
+        <div class="display-container">
+            <div id="history" class="history"></div>
+            <input type="text" id="display" placeholder="0" readonly>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchMode('math')">Scientific</button>
+            <button class="tab-btn" onclick="switchMode('string')">String Ops</button>
+            <button class="tab-btn" onclick="switchMode('game')">🎮 Math Game</button>
+        </div>
+
+        <div id="math-pad" class="keypad active" style="grid-template-columns: repeat(5, 1fr);">
+            <button class="key scientific" onclick="appendMath('Math.sin(')">sin</button>
+            <button class="key scientific" onclick="appendMath('Math.cos(')">cos</button>
+            <button class="key scientific" onclick="appendMath('Math.tan(')">tan</button>
+            <button class="key scientific" onclick="appendMath('Math.PI')">π</button>
+            <button class="key clear" onclick="clearAll()">AC</button>
+
+            <button class="key scientific" onclick="appendMath('Math.log10(')">log</button>
+            <button class="key scientific" onclick="appendMath('Math.sqrt(')">√</button>
+            <button class="key scientific" onclick="appendMath('**')">^</button>
+            <button class="key scientific" onclick="appendMath('Math.E')">e</button>
+            <button class="key operator" onclick="appendMath('/')">÷</button>
+
+            <button class="key scientific" onclick="appendMath('(')">(</button>
+            <button class="key" onclick="appendMath('7')">7</button>
+            <button class="key" onclick="appendMath('8')">8</button>
+            <button class="key" onclick="appendMath('9')">9</button>
+            <button class="key operator" onclick="appendMath('*')">×</button>
+
+            <button class="key scientific" onclick="appendMath(')')">)</button>
+            <button class="key" onclick="appendMath('4')">4</button>
+            <button class="key" onclick="appendMath('5')">5</button>
+            <button class="key" onclick="appendMath('6')">6</button>
+            <button class="key operator" onclick="appendMath('-')">-</button>
+
+            <button class="key scientific" onclick="appendMath('%')">Mod</button>
+            <button class="key" onclick="appendMath('1')">1</button>
+            <button class="key" onclick="appendMath('2')">2</button>
+            <button class="key" onclick="appendMath('3')">3</button>
+            <button class="key operator" onclick="appendMath('+')">+</button>
+
+            <button class="key scientific" onclick="factorial()">x!</button>
+            <button class="key" onclick="appendMath('0')">0</button>
+            <button class="key" onclick="appendMath('.')">.</button>
+            <button class="key equal" span="2" onclick="calculateMath()" style="grid-column: span 2;">=</button>
+        </div>
+
+        <div id="string-pad" class="keypad">
+            <button class="key clear" onclick="clearAll()">CLR</button>
+            <button class="key string-func" onclick="stringUnaryOp('length')">Len</button>
+            <button class="key string-func" onclick="stringUnaryOp('words')">Words</button>
+            <button class="key string-bin" onclick="setStringOperator('/')">Split (/)</button>
+
+            <button class="key string-func" onclick="stringUnaryOp('upper')">UP</button>
+            <button class="key string-func" onclick="stringUnaryOp('lower')">low</button>
+            <button class="key string-func" onclick="stringUnaryOp('title')">Title</button>
+            <button class="key string-bin" onclick="setStringOperator('*')">Mul (*)</button>
+
+            <button class="key string-func" onclick="stringUnaryOp('reverse')">Rev</button>
+            <button class="key string-func" onclick="stringUnaryOp('rot13')">Rot13</button>
+            <button class="key string-func" onclick="stringUnaryOp('palindrome')">Palin?</button>
+            <button class="key string-bin" onclick="setStringOperator('-')">Sub (-)</button>
+
+            <button class="key string-func" onclick="stringUnaryOp('b64enc')">B64 Enc</button>
+            <button class="key string-func" onclick="stringUnaryOp('b64dec')">B64 Dec</button>
+            <button class="key string-func" onclick="stringUnaryOp('trim')">Trim</button>
+            <button class="key string-bin" onclick="setStringOperator('+')">Add (+)</button>
+
+            <button class="key" onclick="typeChar(' ')">Space</button>
+            <button class="key" onclick="stringUnaryOp('binary')">AscBin</button>
+            <button class="key equal" onclick="calculateString()" style="grid-column: span 2;">Apply (=)</button>
+        </div>
+
+        <div id="game-pad">
+            <div id="game-start" class="game-screen active">
+                <div class="mascot">🦉</div>
+                <div class="game-title">Math Wizard</div>
+                <input type="text" id="player-name" class="game-input" placeholder="Enter Your Name">
+                <button class="btn-game-primary" onclick="initGameProfile()">Start Adventure</button>
+            </div>
+
+            <div id="game-levels" class="game-screen">
+                <div class="hud" style="justify-content: center; flex-direction:column;">
+                    <span style="font-size:20px; margin-bottom:5px;">Select Level</span>
+                    <span style="font-size:12px; color:#555;" id="total-score-disp">Total XP: 0</span>
+                </div>
+                <div class="level-grid" id="level-container"></div>
+                <button class="btn-game-primary" style="margin-top: auto; background: #999;"
+                    onclick="showGameScreen('game-start')">Back</button>
+            </div>
+
+            <div id="game-play" class="game-screen">
+                <button class="btn-exit" onclick="exitGame()">✕ Exit</button>
+
+                <div class="hud">
+                    <span id="game-lives" class="hearts">❤️❤️❤️</span>
+                    <span id="game-score" class="score-box">0 XP</span>
+                </div>
+                <div class="timer-bar">
+                    <div id="timer-fill" class="timer-fill"></div>
+                </div>
+
+                <div class="question-box" id="game-question">? + ? = ?</div>
+
+                <div class="game-keypad">
+                    <button class="game-key" onclick="gameInput(1)">1</button>
+                    <button class="game-key" onclick="gameInput(2)">2</button>
+                    <button class="game-key" onclick="gameInput(3)">3</button>
+                    <button class="game-key" onclick="gameInput(4)">4</button>
+                    <button class="game-key" onclick="gameInput(5)">5</button>
+                    <button class="game-key" onclick="gameInput(6)">6</button>
+                    <button class="game-key" onclick="gameInput(7)">7</button>
+                    <button class="game-key" onclick="gameInput(8)">8</button>
+                    <button class="game-key" onclick="gameInput(9)">9</button>
+                    <button class="game-key" onclick="gameInput('DEL')">⌫</button>
+                    <button class="game-key" onclick="gameInput(0)">0</button>
+                    <button class="game-key submit" onclick="submitAnswer()">Check Answer</button>
+                </div>
+            </div>
+
+            <div id="game-modal" class="modal">
+                <div style="font-size: 50px; margin-bottom: 10px;" id="modal-icon">🏆</div>
+                <h2 id="modal-title">Level Complete!</h2>
+                <p id="modal-msg">You earned 3 stars</p>
+                <button class="btn-game-primary" onclick="showGameScreen('game-levels')">Continue</button>
+            </div>
+        </div>
+
+
+
+        <div id="help-modal" class="modal"
+            style="background: rgba(0,0,0,0.9); color: white; padding: 20px; text-align: left; align-items:flex-start; overflow-y: auto;">
+            <h2 style="color:white; align-self:center;">Quick Help</h2>
+            <div style="font-size: 14px; line-height: 1.6;">
+                <strong>Shortcuts:</strong><br>
+                - Math: Enter (=), Backspace (DEL)<br>
+                - String: Type directly. Enter (Apply)<br>
+                - Game: Numpad to answer, Enter (Submit)<br><br>
+                <strong>New Features:</strong><br>
+                - Math: π, e, !, Mod, ( )<br>
+                - String: Title Case, Rot13, Base64<br>
+            </div>
+            <button class="btn-game-primary" onclick="toggleHelp()"
+                style="margin-top: 20px; align-self:center; padding: 10px 30px; font-size:14px;">Close</button>
+        </div>
+
+    </div>
+
+    <script>
+        function toggleHelp() {
+            const m = document.getElementById('help-modal');
+            m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        const display = document.getElementById('display');
+        const historyDisp = document.getElementById('history');
+
+        let currentMode = 'math';
+        let rawString = '';
+        let previousString = '';
+        let pendingOperator = '';
+        let isShowingResult = false;
+
+        let gameState = {
+            name: 'Player',
+            xp: 0,
+            unlocked: 4, // Unlocked by default for testing
+            levels: { 1: 0, 2: 0, 3: 0, 4: 0 },
+            currentLevel: 1,
+            lives: 3,
+            currentAnswer: 0,
+            timer: null,
+            timeLeft: 0,
+            currentScore: 0
+        };
+
+        /* ================= KEYBOARD SUPPORT ================= */
+        document.addEventListener('keydown', (event) => {
+            const key = event.key;
+
+            // MATH
+            if (currentMode === 'math') {
+                if (/[0-9\.\+\-\*\/]/.test(key)) {
+                    appendMath(key);
+                    event.preventDefault();
+                }
+                if (key === 'Enter') {
+                    event.preventDefault();
+                    calculateMath();
+                }
+            }
+            // STRING
+            else if (currentMode === 'string') {
+                if (key === 'Enter') {
+                    event.preventDefault();
+                    calculateString();
+                    return;
+                }
+                if (['+', '-', '*', '/'].includes(key)) {
+                    event.preventDefault();
+                    setStringOperator(key);
+                    return;
+                }
+                if (key === 'Backspace') {
+                    setTimeout(() => { rawString = display.value; }, 10);
+                    return;
+                }
+                if (key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey) {
+                    display.focus();
+                }
+            }
+            // GAME
+            else if (currentMode === 'game') {
+                // Only capture input if the Game Play screen is active
+                if (document.getElementById('game-play').classList.contains('active')) {
+                    if (/[0-9]/.test(key)) {
+                        gameInput(parseInt(key));
+                        event.preventDefault();
+                    }
+                    if (key === 'Backspace') {
+                        gameInput('DEL');
+                        event.preventDefault();
+                    }
+                    if (key === 'Enter') {
+                        submitAnswer();
+                        event.preventDefault();
+                    }
+                }
+            }
+        });
+
+        display.addEventListener('input', (e) => {
+            if (currentMode === 'string') {
+                rawString = e.target.value;
+                isShowingResult = false;
+            }
+            if (currentMode === 'game') {
+                e.preventDefault();
+            }
+        });
+
+        /* ================= MODE SWITCHING ================= */
+        function switchMode(mode) {
+            currentMode = mode;
+
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.getElementById('math-pad').classList.remove('active');
+            document.getElementById('string-pad').classList.remove('active');
+            document.getElementById('game-pad').classList.remove('active');
+
+            if (mode === 'game') {
+                document.body.classList.add('game-mode');
+                document.getElementById('game-pad').classList.add('active');
+                display.setAttribute('readonly', true);
+                display.placeholder = "Answer...";
+                loadGame();
+            } else {
+                document.body.classList.remove('game-mode');
+                document.getElementById(mode + '-pad').classList.add('active');
+                // Ensure timer stops if we switch tabs mid-game
+                clearInterval(gameState.timer);
+                clearAll();
+            }
+
+            if (mode === 'string') {
+                display.placeholder = "Type text...";
+                display.removeAttribute('readonly');
+            } else if (mode === 'math') {
+                display.placeholder = "0";
+                display.setAttribute('readonly', true);
+            }
+        }
+
+        function clearAll() {
+            display.value = '';
+            historyDisp.innerText = '';
+            rawString = '';
+            previousString = '';
+            pendingOperator = '';
+            isShowingResult = false;
+        }
+
+        /* ================= SCIENTIFIC LOGIC ================= */
+        function appendMath(val) {
+            if (display.value === 'Error') display.value = '';
+            display.value += val;
+        }
+
+        function factorial() {
+            if (display.value === 'Error') display.value = '';
+            // Just append a custom representation, but calculating it requires parsing.
+            // Simpler approach: Calculate current value, then apply factorial.
+            try {
+                let val = eval(display.value);
+                if (val < 0) throw new Error("Neg!");
+                let res = 1;
+                for (let i = 2; i <= val; i++) res *= i;
+                display.value = res;
+            } catch (e) {
+                display.value = 'Error';
+            }
+        }
+
+        function calculateMath() {
+            try {
+                // Replace 'mod' or other non-js syntax if we had any, but we used % directly.
+                let result = eval(display.value);
+
+                // Handle precision issues like 0.1 + 0.2
+                if (!Number.isInteger(result)) {
+                    result = parseFloat(result.toFixed(8)); // Remove trailing zeros
+                }
+
+                if (result === Infinity || isNaN(result)) {
+                    display.value = 'Error';
+                } else {
+                    display.value = result;
+                }
+            } catch (e) {
+                display.value = 'Error';
+            }
+        }
+
+        /* ================= STRING LOGIC ================= */
+        function typeChar(char) {
+            if (currentMode === 'string' && isShowingResult) {
+                display.value = '';
+                rawString = '';
+                isShowingResult = false;
+            }
+            display.value += char;
+            if (currentMode === 'string') rawString = display.value;
+        }
+
+        function stringUnaryOp(operation) {
+            if (!rawString) return;
+            let output = '';
+            let isTransformative = false;
+
+            switch (operation) {
+                case 'length': output = `Len: ${rawString.length}`; break;
+                case 'words': output = `Words: ${rawString.trim() === '' ? 0 : rawString.trim().split(/\s+/).length}`; break;
+                case 'vowels': output = `Vowels: ${(rawString.match(/[aeiou]/gi) || []).length}`; break;
+                case 'palindrome':
+                    const clean = rawString.toLowerCase().replace(/[^a-z0-9]/g, '');
+                    const rev = clean.split('').reverse().join('');
+                    output = (clean === rev && clean.length > 0) ? "Is Palindrome: YES" : "Is Palindrome: NO";
+                    break;
+                case 'binary': output = rawString.split('').map(c => c.charCodeAt(0).toString(2).padStart(8, '0')).join(' '); break;
+                case 'upper': output = rawString.toUpperCase(); isTransformative = true; break;
+                case 'lower': output = rawString.toLowerCase(); isTransformative = true; break;
+                case 'reverse': output = rawString.split('').reverse().join(''); isTransformative = true; break;
+                case 'trim': output = rawString.trim(); isTransformative = true; break;
+
+                // New Operations
+                case 'title':
+                    output = rawString.replace(/\b\w/g, l => l.toUpperCase());
+                    isTransformative = true;
+                    break;
+                case 'rot13':
+                    output = rawString.replace(/[a-zA-Z]/g, function (c) {
+                        return String.fromCharCode((c <= "Z" ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26);
+                    });
+                    isTransformative = true;
+                    break;
+                case 'b64enc':
+                    try { output = btoa(rawString); isTransformative = true; }
+                    catch (e) { output = "Err: Invalid"; }
+                    break;
+                case 'b64dec':
+                    try { output = atob(rawString); isTransformative = true; }
+                    catch (e) { output = "Err: Invalid B64"; }
+                    break;
+            }
+
+            display.value = output;
+            if (isTransformative) { rawString = output; isShowingResult = false; }
+            else { isShowingResult = true; }
+        }
+
+        function setStringOperator(op) {
+            if (!rawString && !previousString) return;
+            previousString = rawString;
+            pendingOperator = op;
+            let symbol = op;
+            if (op === '*') symbol = 'Repeat'; if (op === '-') symbol = 'Remove';
+            if (op === '+') symbol = 'Concat'; if (op === '/') symbol = 'Split';
+            historyDisp.innerText = `"${previousString}" ${symbol} ...`;
+            display.value = '';
+            rawString = '';
+            display.focus();
+        }
+
+        function calculateString() {
+            if (!pendingOperator || !previousString) return;
+            let result = '';
+            const current = rawString;
+            switch (pendingOperator) {
+                case '+': result = previousString + current; break;
+                case '-': result = current === '' ? previousString : previousString.split(current).join(''); break;
+                case '*':
+                    let times = parseInt(current);
+                    try { result = isNaN(times) ? "Error: Need Num" : previousString.repeat(times); }
+                    catch (e) { result = "Error: Too Large"; }
+                    break;
+                case '/': result = current === '' ? previousString.split('').join(' ') : `[${previousString.split(current).join('] [')}]`; break;
+            }
+            display.value = result;
+            rawString = result;
+            historyDisp.innerText = '';
+            pendingOperator = '';
+            isShowingResult = true;
+        }
+
+        /* ================= GAME LOGIC ================= */
+
+        function loadGame() {
+            const saved = localStorage.getItem('calcGameData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                gameState.name = data.name || 'Player';
+                gameState.xp = data.xp || 0;
+                gameState.unlocked = 4; // Force unlock for test
+                gameState.levels = data.levels || { 1: 0, 2: 0, 3: 0, 4: 0 };
+                document.getElementById('player-name').value = gameState.name;
+                showGameScreen('game-levels');
+            } else {
+                showGameScreen('game-start');
+            }
+            renderLevels();
+        }
+
+        function saveProgress() {
+            localStorage.setItem('calcGameData', JSON.stringify({
+                name: gameState.name,
+                xp: gameState.xp,
+                unlocked: gameState.unlocked,
+                levels: gameState.levels
+            }));
+        }
+
+        function initGameProfile() {
+            const nameInput = document.getElementById('player-name').value;
+            if (nameInput.trim() !== "") gameState.name = nameInput;
+            gameState.unlocked = 4;
+            saveProgress();
+            showGameScreen('game-levels');
+            renderLevels();
+        }
+
+        function showGameScreen(screenId) {
+            document.querySelectorAll('.game-screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            document.getElementById('game-modal').classList.remove('active');
+        }
+
+        function exitGame() {
+            clearInterval(gameState.timer); // Stop timer immediately
+            showGameScreen('game-levels'); // Go back to levels
+        }
+
+        function renderLevels() {
+            const container = document.getElementById('level-container');
+            container.innerHTML = '';
+            document.getElementById('total-score-disp').innerText = `Total XP: ${gameState.xp}`;
+
+            const levels = [
+                { id: 1, name: "Easy", desc: "Add/Sub (1-10)" },
+                { id: 2, name: "Medium", desc: "Mul/Div (1-20)" },
+                { id: 3, name: "Hard", desc: "Mixed Ops (1-50)" },
+                { id: 4, name: "Expert", desc: "Speed Run (5s)" }
+            ];
+
+            levels.forEach(lvl => {
+                const isLocked = lvl.id > gameState.unlocked;
+                const stars = gameState.levels[lvl.id] || 0;
+                let starStr = "☆".repeat(3);
+                if (stars === 1) starStr = "⭐☆☆";
+                if (stars === 2) starStr = "⭐⭐☆";
+                if (stars === 3) starStr = "⭐⭐⭐";
+
+                const div = document.createElement('div');
+                div.className = `level-card ${isLocked ? 'locked' : ''}`;
+                div.innerHTML = `
+                <div style="font-size: 24px;">${lvl.id}</div>
+                <div style="font-weight:bold;">${lvl.name}</div>
+                <div style="font-size:11px; color:#888;">${lvl.desc}</div>
+                <div class="stars">${starStr}</div>
+            `;
+                if (!isLocked) {
+                    div.onclick = () => startLevel(lvl.id);
+                }
+                container.appendChild(div);
+            });
+        }
+
+        function startLevel(lvl) {
+            gameState.currentLevel = lvl;
+            gameState.lives = 3;
+            gameState.currentScore = 0;
+            showGameScreen('game-play');
+            updateHUD();
+            nextQuestion();
+        }
+
+        function updateHUD() {
+            let hearts = "";
+            for (let i = 0; i < gameState.lives; i++) hearts += "❤️";
+            for (let i = gameState.lives; i < 3; i++) hearts += "🖤";
+            document.getElementById('game-lives').innerHTML = hearts;
+            document.getElementById('game-score').innerText = `${gameState.currentScore} XP`;
+        }
+
+        function nextQuestion() {
+            if (gameState.lives <= 0) {
+                endLevel(false);
+                return;
+            }
+
+            let n1, n2, op;
+            const lvl = gameState.currentLevel;
+
+            if (lvl === 1) {
+                n1 = Math.floor(Math.random() * 10) + 1;
+                n2 = Math.floor(Math.random() * 10) + 1;
+                op = Math.random() > 0.5 ? '+' : '-';
+                if (op === '-' && n1 < n2) [n1, n2] = [n2, n1];
+            } else if (lvl === 2) {
+                n1 = Math.floor(Math.random() * 12) + 2;
+                n2 = Math.floor(Math.random() * 10) + 2;
+                op = Math.random() > 0.5 ? '*' : '/';
+                if (op === '/') { n1 = n1 * n2; }
+            } else {
+                n1 = Math.floor(Math.random() * 50) + 10;
+                n2 = Math.floor(Math.random() * 20) + 2;
+                const ops = ['+', '-', '*', '/'];
+                op = ops[Math.floor(Math.random() * 4)];
+                if (op === '/') { n1 = n1 * n2; }
+                if (op === '-' && n1 < n2) [n1, n2] = [n2, n1];
+            }
+
+            if (op === '+') gameState.currentAnswer = n1 + n2;
+            if (op === '-') gameState.currentAnswer = n1 - n2;
+            if (op === '*') gameState.currentAnswer = n1 * n2;
+            if (op === '/') gameState.currentAnswer = n1 / n2;
+
+            document.getElementById('game-question').innerText = `${n1} ${op} ${n2} = ?`;
+            display.value = '';
+
+            clearInterval(gameState.timer);
+            let maxTime = lvl === 4 ? 5 : 10;
+            gameState.timeLeft = maxTime;
+            const fill = document.getElementById('timer-fill');
+            fill.classList.remove('danger');
+            fill.style.width = '100%';
+
+            gameState.timer = setInterval(() => {
+                gameState.timeLeft -= 0.1;
+                const pct = (gameState.timeLeft / maxTime) * 100;
+                fill.style.width = `${pct}%`;
+
+                if (pct < 30) fill.classList.add('danger');
+
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timer);
+                    wrongAnswer();
+                }
+            }, 100);
+        }
+
+        function gameInput(val) {
+            if (val === 'DEL') {
+                display.value = display.value.slice(0, -1);
+            } else {
+                display.value += val;
+            }
+        }
+
+        function submitAnswer() {
+            if (!display.value) return;
+
+            const userAns = parseInt(display.value);
+            if (userAns === gameState.currentAnswer) {
+                gameState.currentScore += Math.ceil(gameState.timeLeft) * 10;
+                confettiEffect();
+                nextQuestion();
+                updateHUD();
+            } else {
+                wrongAnswer();
+            }
+        }
+
+        function wrongAnswer() {
+            const box = document.getElementById('game-question');
+            box.classList.add('shake-anim');
+            setTimeout(() => box.classList.remove('shake-anim'), 300);
+            gameState.lives--;
+            updateHUD();
+            if (gameState.lives > 0) nextQuestion();
+            else endLevel(false);
+        }
+
+        function endLevel(win) {
+            clearInterval(gameState.timer);
+            const modal = document.getElementById('game-modal');
+            const icon = document.getElementById('modal-icon');
+            const title = document.getElementById('modal-title');
+            const msg = document.getElementById('modal-msg');
+
+            const passed = gameState.lives > 0 && gameState.currentScore > 100;
+
+            modal.classList.add('active');
+
+            if (passed) {
+                icon.innerText = "🏆";
+                title.innerText = "Level Complete!";
+                msg.innerText = `Score: ${gameState.currentScore} XP`;
+
+                gameState.xp += gameState.currentScore;
+
+                let stars = 1;
+                if (gameState.currentScore > 300) stars = 2;
+                if (gameState.currentScore > 500) stars = 3;
+
+                if (stars > gameState.levels[gameState.currentLevel]) {
+                    gameState.levels[gameState.currentLevel] = stars;
+                }
+                saveProgress();
+            } else {
+                icon.innerText = "😢";
+                title.innerText = "Game Over";
+                msg.innerText = "Try again!";
+            }
+        }
+
+        function confettiEffect() {
+            const questionBox = document.getElementById('game-question');
+            questionBox.style.backgroundColor = "#4cd137";
+            setTimeout(() => {
+                questionBox.style.backgroundColor = "white";
+            }, 200);
+        }
+    </script>
+
+</body>
+
+</html>
